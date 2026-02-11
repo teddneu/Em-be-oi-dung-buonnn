@@ -13,14 +13,18 @@
         
         body {
             font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4e9 100%);
+            overflow: hidden;
         }
 
+        /* Hiệu ứng trôi nổi các icon nền */
         .heart-bg {
             position: absolute;
             color: rgba(255, 182, 193, 0.4);
             user-select: none;
             pointer-events: none;
             animation: float 12s linear infinite;
+            z-index: 0;
         }
 
         @keyframes float {
@@ -28,112 +32,89 @@
             100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
         }
 
-        .perspective { perspective: 1000px; }
-        .preserve-3d { transform-style: preserve-3d; }
-        .backface-hidden { backface-visibility: hidden; }
-        .rotate-y-180 { transform: rotateY(180deg); }
-        
-        /* Trái tim ẩn - Nằm ở góc trên bên phải màn hình */
-        .hidden-heart {
-            position: fixed;
-            top: 15px;<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gấu đang ở đây với Sóc 🐿️</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
-        
-        body {
-            font-family: 'Quicksand', sans-serif;
-        }
-
-        .heart-bg {
-            position: absolute;
-            color: rgba(255, 182, 193, 0.4);
-            user-select: none;
-            pointer-events: none;
-            animation: float 12s linear infinite;
-        }
-
-        @keyframes float {
-            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
-        }
-
-        .perspective { perspective: 1000px; }
-        .preserve-3d { transform-style: preserve-3d; }
-        .backface-hidden { backface-visibility: hidden; }
-        .rotate-y-180 { transform: rotateY(180deg); }
-        
-        /* Trái tim ẩn - Di chuyển mượt mà */
+        /* TRUY TÌM KHO BÁU: Trái tim ẩn */
         .hidden-heart {
             position: fixed;
             cursor: pointer;
-            opacity: 0.05; /* Rất mờ để thử thách Sóc */
+            opacity: 0.02;
             z-index: 100;
-            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-            font-size: 24px;
-            padding: 15px;
+            /* Tạo hiệu ứng trượt mượt mà khi đổi vị trí */
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 28px;
+            padding: 20px;
+            filter: blur(0.5px);
+            user-select: none;
         }
         .hidden-heart:hover {
             opacity: 1;
-            transform: scale(1.5);
-            text-shadow: 0 0 10px #ff69b4;
+            transform: scale(1.8);
+            filter: blur(0) drop-shadow(0 0 15px #ff69b4);
         }
 
-        .btn-bounce:active { transform: scale(0.95); }
+        /* Hiệu ứng Card 3D */
+        .perspective { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
     </style>
 </head>
-<body class="bg-pink-50 overflow-hidden text-slate-800">
+<body class="min-h-screen text-slate-800">
 
     <div x-data="{ 
             view: 'main', 
             mood: '', 
             foundSecret: false,
-            // Vị trí mặc định ban đầu
-            secretPos: { top: '15px', right: '15px' },
+            secretPos: { top: '20%', left: '80%' },
 
+            sounds: {
+                click: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'),
+                win: new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3'),
+                pop: new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3')
+            },
+
+            play(soundName) {
+                this.sounds[soundName].currentTime = 0;
+                this.sounds[soundName].play();
+            },
+
+            // Khởi tạo logic đổi chỗ trái tim mỗi 5 giây
             init() {
-                // Hàm đổi chỗ ngẫu nhiên
                 const moveHeart = () => {
-                    if (this.foundSecret) return; // Ngừng đổi chỗ nếu đã tìm thấy
-                    const newTop = Math.floor(Math.random() * 80) + 10;
-                    const newRight = Math.floor(Math.random() * 80) + 10;
-                    this.secretPos = { top: `${newTop}%`, right: `${newRight}%` };
+                    if (this.foundSecret) return;
+                    const newTop = Math.floor(Math.random() * 70) + 15;
+                    const newLeft = Math.floor(Math.random() * 70) + 15;
+                    this.secretPos = { top: `${newTop}%`, left: `${newLeft}%` };
                 };
-                // Cứ 10 giây đổi chỗ một lần
-                setInterval(moveHeart, 10000);
+                // Đổi vị trí ngay lập tức và sau đó mỗi 5s
+                moveHeart();
+                setInterval(moveHeart, 5000);
+            },
+
+            sendHug() {
+                this.play('win');
+                const heart = confetti.shapeFromText({ text: '❤️', scalar: 2.5 });
+                confetti({
+                    particleCount: 70,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    shapes: [heart]
+                });
             },
 
             getMoodMessage() {
                 const messages = {
                     'lonely': 'Gấu không ở ngay cạnh, nhưng chỉ cần Sóc nhắm mắt lại... Gấu đang ôm em thật chặt đấy, mình thương em lắmmmmm! 🫂',
-                    'bored': 'Hết chán chưa nè? Thử tìm hình trái tim ẩn trên trang này xem! Nó đang trốn ở góc nào đó đấy. 🔍',
+                    'bored': 'Hết chán chưa nè? Thử tìm hình trái tim ẩn trên trang này xem! Nó đang trốn ở đâu đó và cứ 5 giây lại đổi chỗ đấy. 🔍',
                     'tired': 'Sóc đã vất vả một ngày ròi, có vẻ hôm nay rất dài với em bé của mình. Nghỉ ngơi một chút và nhớ là Gấu lun iu em nhìu nhìu. 🍵',
-                    'happy': 'Niềm vui của em là điều tuyệt vời nhất với mìnhhhh. Hãy cười nhiều lơn nhé, em dễ thương lớmmm! 🌟'
+                    'happy': 'Niềm vui của em là điều tuyệt vời nhất với mìnhhhh. Hãy cười nhiều hơn nhé, em dễ thương lớmmm! 🌟'
                 };
                 return messages[this.mood] || '';
-            },
-            sendHug() {
-                const scalar = 2.5;
-                const heart = confetti.shapeFromText({ text: '❤️', scalar });
-                const defaults = {
-                    spread: 80,
-                    ticks: 100,
-                    gravity: 0.8,
-                    decay: 0.94,
-                    startVelocity: 30,
-                    shapes: [heart],
-                    colors: ['#FF69B4', '#FF1493', '#FFC0CB']
-                };
-                confetti({ ...defaults, particleCount: 40, angle: 60, origin: { x: 0, y: 0.7 } });
-                confetti({ ...defaults, particleCount: 40, angle: 120, origin: { x: 1, y: 0.7 } });
             }
          }">
 
@@ -145,238 +126,114 @@
         </template>
 
         <div class="hidden-heart" 
-             :style="`top: ${secretPos.top}; right: ${secretPos.right};`"
-             @click="foundSecret = true; sendHug();">❤️</div>
+             x-show="!foundSecret"
+             :style="`top: ${secretPos.top}; left: ${secretPos.left};`"
+             @click="foundSecret = true; sendHug();"
+             x-transition:enter="transition ease-out duration-500"
+             x-transition:enter-start="scale-0 opacity-0">
+             ❤️
+        </div>
 
         <div x-show="foundSecret" 
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 scale-90"
-             x-transition:enter-end="opacity-100 scale-100"
-             class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div class="bg-white p-8 rounded-[2.5rem] text-center shadow-2xl max-w-xs border-4 border-pink-200">
-                <span class="text-5xl block mb-4 animate-bounce">🏆</span>
-                <h3 class="text-xl font-bold text-pink-600 leading-tight">Sóc giỏi quá đi!</h3>
-                <p class="text-gray-600 mt-3 text-sm">Đã tìm thấy trái tim bí mật của Gấu. Hehe chơm chơmmm khi gặp nhé! 🫂❤️</p>
-                <button @click="foundSecret = false" class="mt-6 px-8 py-2 bg-pink-500 text-white rounded-full font-bold shadow-lg hover:bg-pink-600 transition-colors">Yêu Gấu!</button>
+             style="display: none;"
+             class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-md p-4"
+             x-transition>
+            <div class="bg-white p-8 rounded-[3rem] text-center shadow-[0_20px_50px_rgba(255,105,180,0.3)] max-w-xs border-b-8 border-pink-200">
+                <div class="text-6xl mb-4">👑</div>
+                <h3 class="text-2xl font-bold text-pink-600">Tìm thấy rồi!</h3>
+                <p class="text-gray-500 mt-3 text-sm leading-relaxed">Sóc giỏi quá, đã bắt được trái tim của Gấu rồi nhé. Thưởng cho Sóc thật nhiều nụ hôn! 💋💋💋</p>
+                <button @click="foundSecret = false; play('click')" 
+                        class="mt-6 w-full py-3 bg-gradient-to-r from-pink-500 to-rose-400 text-white rounded-2xl font-bold shadow-lg transform active:scale-95 transition-all">
+                    Yêu Gấu lắm!
+                </button>
             </div>
         </div>
 
-        <div class="min-h-screen flex flex-col items-center justify-center p-4 relative z-10">
+        <div class="min-h-screen flex flex-col items-center justify-center p-6 relative z-10">
             
-            <div class="bg-white/80 backdrop-blur-lg p-8 rounded-[2.5rem] shadow-2xl max-w-sm w-full text-center border border-white">
+            <div class="glass-card p-8 rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.1)] max-w-sm w-full text-center transition-all duration-500">
                 
-                <div x-show="view === 'main'" x-transition>
-                    <div class="mb-4 inline-block p-4 bg-pink-100 rounded-full animate-bounce">
-                        <span class="text-4xl">🐿️</span>
+                <div x-show="view === 'main'" x-transition:enter="transition duration-300 transform" x-transition:enter-start="scale-90 opacity-0">
+                    <div class="mb-6 relative inline-block">
+                        <div class="absolute inset-0 bg-pink-200 rounded-full blur-xl animate-pulse"></div>
+                        <div class="relative bg-white p-5 rounded-full shadow-inner border-2 border-pink-100">
+                            <span class="text-5xl">🐿️</span>
+                        </div>
                     </div>
-                    <h1 class="text-2xl font-bold text-pink-600 mb-1">Chào Sóc yêu!</h1>
-                    <p class="text-gray-500 text-xs mb-8 font-medium italic">Một món quà nhỏ cho ngày hôm nay của em...</p>
+                    <h1 class="text-2xl font-bold text-slate-800 mb-1">Chào Sóc yêu!</h1>
+                    <p class="text-pink-400 text-sm mb-10 font-medium">Hôm nay Gấu có bất ngờ cho em...</p>
 
                     <div class="space-y-4">
-                        <button @click="view = 'mood'" class="btn-bounce w-full py-4 bg-pink-500 text-white rounded-2xl font-bold shadow-lg hover:bg-pink-600 transition-all">
-                            Sóc đang thấy thế nào?
+                        <button @click="view = 'mood'; play('pop')" class="group relative w-full py-5 bg-pink-500 text-white rounded-[2rem] font-bold shadow-xl overflow-hidden transition-all active:scale-95">
+                            <span class="relative z-10">Sóc đang thấy thế nào?</span>
+                            <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
                         </button>
 
-                        <button @click="view = 'cards'" class="btn-bounce w-full py-4 bg-orange-100 text-orange-600 rounded-2xl font-bold hover:bg-orange-200 transition-all">
+                        <button @click="view = 'cards'; play('pop')" class="w-full py-5 bg-white text-pink-500 border-2 border-pink-100 rounded-[2rem] font-bold shadow-md hover:bg-pink-50 transition-all active:scale-95">
                             Lật thẻ bài bất ngờ 🎁
                         </button>
                     </div>
                 </div>
 
-                <div x-show="view === 'mood'" x-transition style="display: none;">
-                    <button @click="view = 'main'; mood = ''" class="text-pink-400 text-xs mb-4 hover:underline font-bold">← Quay lại</button>
-                    <h2 class="text-lg font-bold mb-4">Hiện tại Sóc thấy...</h2>
-                    <div class="grid grid-cols-2 gap-3 mb-6">
-                        <template x-for="m in [['lonely','Cô đơn'], ['bored','Đang chán'], ['tired','Thấy mệt'], ['happy','Đang vui']]">
-                            <button @click="mood = m[0]" 
-                                    :class="mood === m[0] ? 'bg-pink-500 text-white shadow-md' : 'bg-pink-50 text-pink-600'" 
-                                    class="py-3 rounded-xl font-bold transition text-sm" x-text="m[1]">
+                <div x-show="view === 'mood'" style="display: none;" x-transition>
+                    <button @click="view = 'main'; play('click')" class="flex items-center text-pink-400 text-xs mb-6 font-bold uppercase tracking-wider">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Trở lại
+                    </button>
+                    <h2 class="text-lg font-bold mb-6 text-slate-700">Hiện tại Sóc thấy...</h2>
+                    <div class="grid grid-cols-2 gap-3 mb-8">
+                        <template x-for="m in [['lonely','Cô đơn 🥺'], ['bored','Đang chán 🥱'], ['tired','Thấy mệt 😴'], ['happy','Đang vui 🥰']]">
+                            <button @click="mood = m[0]; play('click')" 
+                                    :class="mood === m[0] ? 'bg-pink-500 text-white shadow-lg scale-105' : 'bg-pink-50 text-pink-600 hover:bg-pink-100'" 
+                                    class="py-4 rounded-2xl font-bold transition-all text-sm" x-text="m[1]">
                             </button>
                         </template>
                     </div>
-                    <div x-show="mood" x-transition class="p-4 bg-pink-50 rounded-2xl border-l-4 border-pink-400 italic text-gray-700 text-sm leading-relaxed shadow-inner">
+                    <div x-show="mood" x-transition class="p-5 bg-gradient-to-br from-pink-50 to-white rounded-3xl border border-pink-100 italic text-slate-600 text-sm leading-relaxed shadow-inner">
                         <span x-text="getMoodMessage()"></span>
                     </div>
                 </div>
 
-                <div x-show="view === 'cards'" x-transition style="display: none;">
-                    <button @click="view = 'main'" class="text-pink-400 text-xs mb-4 hover:underline font-bold">← Quay lại</button>
-                    <h2 class="text-lg font-bold mb-4">Chọn một món quà nhỏ 🎁</h2>
+                <div x-show="view === 'cards'" style="display: none;" x-transition>
+                    <button @click="view = 'main'; play('click')" class="flex items-center text-pink-400 text-xs mb-6 font-bold uppercase tracking-wider">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Trở lại
+                    </button>
+                    <h2 class="text-lg font-bold mb-6 text-slate-700">Món quà từ Gấu 💝</h2>
                     <div class="grid grid-cols-2 gap-4">
-                        <div class="h-32 perspective cursor-pointer" x-data="{ flip: false }" @click="flip = !flip">
-                            <div class="w-full h-full relative preserve-3d transition-all duration-500" :class="flip ? 'rotate-y-180' : ''">
-                                <div class="absolute inset-0 backface-hidden bg-pink-100 rounded-2xl flex items-center justify-center border border-pink-200 text-3xl shadow-sm">🍲</div>
-                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-pink-500 text-white rounded-2xl flex items-center justify-center p-3 text-[10px] font-bold leading-tight shadow-lg text-center">
+                        <div class="h-36 perspective cursor-pointer" x-data="{ flip: false }" @click="flip = !flip; play('click')">
+                            <div class="w-full h-full relative preserve-3d transition-all duration-700" :class="flip ? 'rotate-y-180' : ''">
+                                <div class="absolute inset-0 backface-hidden bg-white rounded-3xl flex flex-col items-center justify-center border-2 border-pink-50 shadow-sm">
+                                    <span class="text-4xl">🍲</span>
+                                    <span class="text-[10px] mt-2 text-gray-400 font-bold uppercase">Foodie</span>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-pink-500 text-white rounded-3xl flex items-center justify-center p-4 text-[11px] font-bold leading-tight shadow-xl text-center">
                                     Sẽ dẫn em bé đi ăn món em thít nhứt khi mìn đi học lại he 🍜
                                 </div>
                             </div>
                         </div>
-                        <div class="h-32 perspective cursor-pointer" x-data="{ flip: false }" @click="flip = !flip">
-                            <div class="w-full h-full relative preserve-3d transition-all duration-500" :class="flip ? 'rotate-y-180' : ''">
-                                <div class="absolute inset-0 backface-hidden bg-pink-100 rounded-2xl flex items-center justify-center border border-pink-200 text-3xl shadow-sm">🛵</div>
-                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-orange-500 text-white rounded-2xl flex items-center justify-center p-3 text-[10px] font-bold leading-tight shadow-lg text-center">
+                        <div class="h-36 perspective cursor-pointer" x-data="{ flip: false }" @click="flip = !flip; play('click')">
+                            <div class="w-full h-full relative preserve-3d transition-all duration-700" :class="flip ? 'rotate-y-180' : ''">
+                                <div class="absolute inset-0 backface-hidden bg-white rounded-3xl flex flex-col items-center justify-center border-2 border-orange-50 shadow-sm">
+                                    <span class="text-4xl">🛵</span>
+                                    <span class="text-[10px] mt-2 text-gray-400 font-bold uppercase">Travel</span>
+                                </div>
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-orange-400 text-white rounded-3xl flex items-center justify-center p-4 text-[11px] font-bold leading-tight shadow-xl text-center">
                                     Chừng nào lên Hà Nội mình lại đưa em bé đi chơi nhaaaa! 💨
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <p class="text-[10px] text-gray-400 mt-5 italic">* Chụp màn hình lại để "đòi" Gấu nhé! *</p>
+                    <p class="text-[10px] text-gray-400 mt-8 italic">* Chụp lại để "đòi" Gấu nhó! *</p>
                 </div>
             </div>
 
-            <div class="mt-8 text-pink-400 text-xs text-center flex items-center gap-2 font-bold tracking-wide">
+            <div class="mt-12 py-3 px-6 bg-white/50 backdrop-blur-sm rounded-full shadow-sm text-pink-400 text-[10px] flex items-center gap-3 font-bold tracking-widest uppercase">
                 <span>Thiết kế bởi Gấu</span>
-                <span class="animate-ping">❤️</span>
+                <span class="w-2 h-2 bg-pink-400 rounded-full animate-ping"></span>
                 <span>Dành riêng cho Sóc</span>
             </div>
         </div>
     </div>
 </body>
-</html>
-            right: 15px;
-            cursor: pointer;
-            opacity: 0.08; /* Rất mờ, Sóc phải tinh mắt mới thấy */
-            z-index: 100;
-            transition: all 0.3s ease;
-            font-size: 20px;
-        }
-        .hidden-heart:hover {
-            opacity: 1;
-            transform: scale(1.5);
-            text-shadow: 0 0 10px #ff69b4;
-        }
-
-        /* Nút bấm mềm mại hơn */
-        .btn-bounce:active { transform: scale(0.95); }
-    </style>
-</head>
-<body class="bg-pink-50 overflow-hidden text-slate-800">
-
-    <div x-data="{ 
-            view: 'main', 
-            mood: '', 
-            foundSecret: false,
-            getMoodMessage() {
-                const messages = {
-                    'lonely': 'Gấu không ở ngay cạnh, nhưng chỉ cần Sóc nhắm mắt lại... Gấu đang ôm em thật chặt đấy, mình thương em lắmmmmm! 🫂',
-                    'bored': 'Hết chán chưa nè? Thử tìm hình trái tim ẩn trên trang này xem! Nó đang trốn ở góc nào đó đấy. 🔍',
-                    'tired': 'Sóc đã vất vả một ngày ròi, có vẻ hôm nay rất dài với em bé của mình. Nghỉ ngơi một chút và nhớ là Gấu lun iu em nhìu nhìu. 🍵',
-                    'happy': 'Niềm vui của em là điều tuyệt vời nhất với mìnhhhh. Hãy cười nhiều lơn nhé, em dễ thương lớmmm! 🌟'
-                };
-                return messages[this.mood] || '';
-            },
-            sendHug() {
-                // Hiệu ứng bão tim từ 2 phía
-                const scalar = 2.5;
-                const heart = confetti.shapeFromText({ text: '❤️', scalar });
-
-                const defaults = {
-                    spread: 80,
-                    ticks: 100,
-                    gravity: 0.8,
-                    decay: 0.94,
-                    startVelocity: 30,
-                    shapes: [heart],
-                    colors: ['#FF69B4', '#FF1493', '#FFC0CB']
-                };
-
-                confetti({ ...defaults, particleCount: 40, angle: 60, origin: { x: 0, y: 0.7 } });
-                confetti({ ...defaults, particleCount: 40, angle: 120, origin: { x: 1, y: 0.7 } });
-            }
-         }">
-
-        <template x-for="i in 15" :key="i">
-            <div class="heart-bg" 
-                 :style="`left: ${Math.random() * 100}%; animation-delay: ${Math.random() * 8}s; font-size: ${Math.random() * 20 + 15}px`"
-                 x-text="['❤️', '🌸', '✨', '🐿️'][Math.floor(Math.random() * 4)]">
-            </div>
-        </template>
-
-        <div class="hidden-heart" @click="foundSecret = true; sendHug();">❤️</div>
-
-        <div x-show="foundSecret" 
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 scale-90"
-             x-transition:enter-end="opacity-100 scale-100"
-             class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div class="bg-white p-8 rounded-[2.5rem] text-center shadow-2xl max-w-xs border-4 border-pink-200">
-                <span class="text-5xl block mb-4 animate-bounce">🏆</span>
-                <h3 class="text-xl font-bold text-pink-600 leading-tight">Sóc giỏi quá đi!</h3>
-                <p class="text-gray-600 mt-3 text-sm">Đã tìm thấy trái tim bí mật của Gấu. Hehe chơm chơmmm khi gặp nhé! 🫂❤️</p>
-                <button @click="foundSecret = false" class="mt-6 px-8 py-2 bg-pink-500 text-white rounded-full font-bold shadow-lg hover:bg-pink-600 transition-colors">Yêu Gấu!</button>
-            </div>
-        </div>
-
-        <div class="min-h-screen flex flex-col items-center justify-center p-4 relative z-10">
-            
-            <div class="bg-white/80 backdrop-blur-lg p-8 rounded-[2.5rem] shadow-2xl max-w-sm w-full text-center border border-white">
-                
-                <div x-show="view === 'main'" x-transition>
-                    <div class="mb-4 inline-block p-4 bg-pink-100 rounded-full animate-bounce">
-                        <span class="text-4xl">🐿️</span>
-                    </div>
-                    <h1 class="text-2xl font-bold text-pink-600 mb-1">Chào Sóc yêu!</h1>
-                    <p class="text-gray-500 text-xs mb-8 font-medium italic italic">Một món quà nhỏ cho ngày hôm nay của em...</p>
-
-                    <div class="space-y-4">
-                        <button @click="view = 'mood'" class="btn-bounce w-full py-4 bg-pink-500 text-white rounded-2xl font-bold shadow-lg hover:bg-pink-600 transition-all">
-                            Sóc đang thấy thế nào?
-                        </button>
-
-                        <button @click="view = 'cards'" class="btn-bounce w-full py-4 bg-orange-100 text-orange-600 rounded-2xl font-bold hover:bg-orange-200 transition-all">
-                            Lật thẻ bài bất ngờ 🎁
-                        </button>
-                    </div>
-                </div>
-
-                <div x-show="view === 'mood'" x-transition style="display: none;">
-                    <button @click="view = 'main'; mood = ''" class="text-pink-400 text-xs mb-4 hover:underline font-bold">← Quay lại</button>
-                    <h2 class="text-lg font-bold mb-4">Hiện tại Sóc thấy...</h2>
-                    <div class="grid grid-cols-2 gap-3 mb-6">
-                        <template x-for="m in [['lonely','Cô đơn'], ['bored','Đang chán'], ['tired','Thấy mệt'], ['happy','Đang vui']]">
-                            <button @click="mood = m[0]" 
-                                    :class="mood === m[0] ? 'bg-pink-500 text-white shadow-md' : 'bg-pink-50 text-pink-600'" 
-                                    class="py-3 rounded-xl font-bold transition text-sm" x-text="m[1]">
-                            </button>
-                        </template>
-                    </div>
-                    <div x-show="mood" x-transition class="p-4 bg-pink-50 rounded-2xl border-l-4 border-pink-400 italic text-gray-700 text-sm leading-relaxed shadow-inner">
-                        <span x-text="getMoodMessage()"></span>
-                    </div>
-                </div>
-
-                <div x-show="view === 'cards'" x-transition style="display: none;">
-                    <button @click="view = 'main'" class="text-pink-400 text-xs mb-4 hover:underline font-bold">← Quay lại</button>
-                    <h2 class="text-lg font-bold mb-4">Chọn một món quà nhỏ 🎁</h2>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="h-32 perspective cursor-pointer" x-data="{ flip: false }" @click="flip = !flip">
-                            <div class="w-full h-full relative preserve-3d transition-all duration-500" :class="flip ? 'rotate-y-180' : ''">
-                                <div class="absolute inset-0 backface-hidden bg-pink-100 rounded-2xl flex items-center justify-center border border-pink-200 text-3xl shadow-sm">🍲</div>
-                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-pink-500 text-white rounded-2xl flex items-center justify-center p-3 text-[10px] font-bold leading-tight shadow-lg">
-                                    Sẽ dẫn em bé đi ăn món em thít nhứt khi mìn đi học lại he 🍜
-                                </div>
-                            </div>
-                        </div>
-                        <div class="h-32 perspective cursor-pointer" x-data="{ flip: false }" @click="flip = !flip">
-                            <div class="w-full h-full relative preserve-3d transition-all duration-500" :class="flip ? 'rotate-y-180' : ''">
-                                <div class="absolute inset-0 backface-hidden bg-pink-100 rounded-2xl flex items-center justify-center border border-pink-200 text-3xl shadow-sm">🛵</div>
-                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-orange-500 text-white rounded-2xl flex items-center justify-center p-3 text-[10px] font-bold leading-tight shadow-lg">
-                                    Chừng nào lên Hà Nội mình lại đưa em bé đi chơi nhaaaa! 💨
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <p class="text-[10px] text-gray-400 mt-5 italic">* Chụp màn hình lại để "đòi" Gấu nhé! *</p>
-                </div>
-            </div>
-
-            <div class="mt-8 text-pink-400 text-xs text-center flex items-center gap-2 font-bold tracking-wide">
-                <span>Thiết kế bởi Gấu</span>
-                <span class="animate-ping">❤️</span>
-                <span>Dành riêng cho Sóc</span>
-            </div>
-        </div>
-    </div>
-</body>
-
 </html>
